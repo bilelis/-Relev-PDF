@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculateur de Moyenne — ISAAS</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --navy: #1a3a5c;
+      --blue: #2563a8;
+      --lblue: #dbeafe;
+      --gold: #b8860b;
+      --lgold: #fef3c7;
+      --red: #fee2e2;
+      --green: #dcfce7;
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --muted: #64748b;
+      --fail: #dc2626;
+      --pass: #16a34a;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), #f59e0b, var(--gold));
+    }
+
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 32px 22px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .logo-container {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15), 0 0 0 2px var(--gold);
+      overflow: hidden;
+      padding: 4px;
+    }
+
+    .logo-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .header-text h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+
+    .header-text p {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.6);
+      margin-top: 3px;
+      letter-spacing: 0.3px;
+    }
+
+    /* ── MAIN ── */
+    main {
+      max-width: 1100px;
+      margin: 36px auto;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, var(--navy), #1e4976);
+      color: #fff;
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+
+    .card-header .icon {
+      font-size: 17px;
+    }
+
+    .card-body {
+      padding: 22px;
+    }
+
+    /* ── STUDENT INFO ── */
+    .student-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-group label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .field-group input,
+    .field-group select {
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: #f8fafc;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    .field-group input:focus,
+    .field-group select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 168, 0.12);
+      background: #fff;
+    }
+
+    /* ── FORMULA BADGE ── */
+    .formula-bar {
+      background: var(--lblue);
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 12px;
+      color: var(--blue);
+      display: flex;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+
+    .formula-bar span {
+      font-weight: 600;
+    }
+
+    /* ── TABLE ── */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead tr {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    thead th {
+      padding: 11px 10px;
+      font-weight: 600;
+      font-size: 11.5px;
+      letter-spacing: 0.3px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    thead th:nth-child(2) {
+      text-align: left;
+      padding-left: 14px;
+    }
+
+    tbody tr {
+      transition: background 0.15s;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    tbody tr:hover {
+      background: #eff6ff;
+    }
+
+    td {
+      padding: 9px 10px;
+      text-align: center;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
+    }
+
+    td:nth-child(2) {
+      text-align: left;
+      padding-left: 14px;
+      font-weight: 500;
+    }
+
+    td:nth-child(1) {
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+    }
+
+    td input[type="number"] {
+      width: 62px;
+      padding: 5px 7px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      font-size: 12.5px;
+      text-align: center;
+      font-family: 'DM Mono', monospace;
+      background: #f8fafc;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    td input[type="number"]:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(37, 99, 168, 0.12);
+      background: #fff;
+    }
+
+    .avg-cell {
+      font-family: 'DM Mono', monospace;
+      font-weight: 600;
+      font-size: 13.5px;
+      border-radius: 6px;
+      padding: 4px 10px;
+      display: inline-block;
+      min-width: 52px;
+    }
+
+    .avg-fail {
+      background: var(--red);
+      color: var(--fail);
+    }
+
+    .avg-good {
+      background: #fff;
+      color: var(--text);
+    }
+
+    .avg-great {
+      background: var(--green);
+      color: var(--pass);
+    }
+
+    .formula-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-a {
+      background: #fef9c3;
+      color: #854d0e;
+    }
+
+    .badge-b {
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .wp-cell {
+      font-family: 'DM Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--navy);
+    }
+
+    /* ── SUMMARY ── */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .summary-box {
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .summary-box.total-coeff {
+      background: #f1f5f9;
+    }
+
+    .summary-box.total-wp {
+      background: var(--lgold);
+      border-color: #fde68a;
+    }
+
+    .summary-box.moyenne {
+      background: linear-gradient(135deg, var(--navy), #1e4976);
+      color: #fff;
+    }
+
+    .summary-box .label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .summary-box.moyenne .label {
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .summary-box .value {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1;
+    }
+
+    .summary-box.total-wp .value {
+      color: var(--gold);
+    }
+
+    .summary-box.moyenne .value {
+      color: #fff;
+      font-size: 36px;
+    }
+
+    .summary-box .mention {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      display: inline-block;
+    }
+
+    .mention-passable {
+      background: rgba(255, 255, 255, 0.15);
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .mention-assezbien {
+      background: rgba(37, 99, 168, 0.15);
+      color: var(--blue);
+    }
+
+    .mention-bien {
+      background: var(--green);
+      color: var(--pass);
+    }
+
+    /* ── ACTIONS ── */
+    .actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 9px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      letter-spacing: 0.2px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--navy), #2563a8);
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(26, 58, 92, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(26, 58, 92, 0.35);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(184, 134, 11, 0.3);
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(184, 134, 11, 0.35);
+    }
+
+    .btn-calc {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(22, 163, 74, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-calc:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(22, 163, 74, 0.45);
+    }
+
+    .btn-calc:active {
+      transform: translateY(0);
+    }
+
+    .btn-calc.pulse {
+      animation: calcPulse 0.5s ease;
+    }
+
+    @keyframes calcPulse {
+      0% {
+        transform: scale(1);
+      }
+
+      40% {
+        transform: scale(1.07);
+        box-shadow: 0 0 0 8px rgba(22, 163, 74, 0.15);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--navy);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: #f1f5f9;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      background: var(--navy);
+      color: #fff;
+      padding: 13px 22px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(.34, 1.56, .64, 1);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    #toast::before {
+      content: '✅';
+      font-size: 16px;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .student-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="logo-container">
+        <img src="isaas logo.jpg" alt="ISAAS Logo" />
+      </div>
+      <div class="header-text">
+        <h1>Institut Supérieur d'Administration des Affaires</h1>
+        <p>Université de Sfax &nbsp;•&nbsp; Calculateur de Moyenne &amp; Relevé de Notes</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Student Info -->
+    <div class="card">
+      <div class="card-header">
+        <span class="icon">👤</span>
+        <h2>Informations de l'Étudiant</h2>
+      </div>
+      <div class="card-body">
+        <div class="student-grid">
+          <div class="field-group">
+            <label>Nom &amp; Prénom</label>
+            <input type="text" id="studentName" placeholder="Ex: Ahmed Ben Ali" />
+          </div>
+          <div class="field-group">
+            <label>Filière</label>
+            <input type="text" id="filiere" value="LIG – Technologie de Communication (TC)" oninput="updateAll()" />
+          </div>
+          <div class="field-group">
+            <label>Semestre</label>
+            <input type="text" id="semestre" value="Semestre 1 — 2024/2025" oninput="updateAll()" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="formula-bar">
+      <div><span>Formule A</span> (Oral×20% + DS1×40% + DS2×40%) : Prog OO, Prog Web, Éthique, P.U.,
+        Marketing, EDI, PPP</div>
+      <div><span>Formule B</span> (Oral×10% + DS1×20% + Exam×70%) : Stats, BDD, Conception, Économie, IA</div>
+    </div>
+
+    <!-- Grades Table -->
+    <div class="card">
+      <div class="card-header">
+        <span class="icon">📋</span>
+        <h2>Tableau des Notes</h2>
+      </div>
+      <div class="card-body" style="padding:0">
+        <div class="table-wrap">
+          <table id="gradesTable">
+            <thead>
+              <tr>
+                <th>N°</th>
+                <th style="text-align:left;padding-left:14px">Matière</th>
+                <th>Oral</th>
+                <th>DS1</th>
+                <th>DS2 / Exam</th>
+                <th>Formule</th>
+                <th>Coeff.</th>
+                <th>Moyenne /20</th>
+                <th>Note Pondérée</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="card">
+      <div class="card-header">
+        <span class="icon">🎓</span>
+        <h2>Récapitulatif Général</h2>
+      </div>
+      <div class="card-body">
+        <div class="summary-grid">
+          <div class="summary-box total-coeff">
+            <div class="label">Total Coefficients</div>
+            <div class="value" id="sumCoeff">16</div>
+          </div>
+          <div class="summary-box total-wp">
+            <div class="label">Total Notes Pondérées</div>
+            <div class="value" id="sumWP">—</div>
+          </div>
+          <div class="summary-box moyenne">
+            <div class="label">Moyenne Générale</div>
+            <div class="value" id="sumMoy">—</div>
+            <div class="mention mention-passable" id="sumMention">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions">
+      <button class="btn btn-outline" onclick="resetAll()">🔄 Réinitialiser</button>
+      <button class="btn btn-calc" id="btnCalc" onclick="handleCalc()">🧮 Calculer la Moyenne</button>
+      <button class="btn btn-gold" onclick="exportPDF()">📄 Exporter le Relevé PDF</button>
+    </div>
+
+  </main>
+
+  <div id="toast">Relevé exporté avec succès !</div>
+
+  <script>
+    // ── DATA ──────────────────────────────────────────────────────────────────────
+    const SUBJECTS = [
+      { name: "Éthique & Lois des IT", formula: "A", coeff: 2.0 },
+      { name: "Processus Unifié (P.U.)", formula: "A", coeff: 2.0 },
+      { name: "Programmation OO", formula: "A", coeff: 1.5 },
+      { name: "Bases de Données", formula: "B", coeff: 1.5 },
+      { name: "Programmation Web", formula: "A", coeff: 1.0 },
+      { name: "Conception OO SI", formula: "B", coeff: 1.0 },
+      { name: "Env. de Développement Intégré (EDI)", formula: "A", coeff: 1.0 },
+      { name: "Projet Prof. Personnel (PPP)", formula: "A", coeff: 1.0 },
+      { name: "Économie Numérique", formula: "B", coeff: 1.0 },
+      { name: "Statistiques Inférentielles", formula: "B", coeff: 1.0 },
+      { name: "Fondements de l'IA", formula: "B", coeff: 1.0 },
+      { name: "Marketing Digital", formula: "A", coeff: 1.0 },
+    ];
+
+    const DEFAULT_VALS = SUBJECTS.map(() => ['', '', '']);
+
+    // ── BUILD TABLE ───────────────────────────────────────────────────────────────
+    function buildTable() {
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+      SUBJECTS.forEach((s, i) => {
+        const [oral, ds1, ds2] = DEFAULT_VALS[i];
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+      <td>${String(i + 1).padStart(2, '0')}</td>
+      <td>${s.name}</td>
+      <td><input type="number" step="0.01" min="0" max="20" value="${oral}" data-row="${i}" data-col="0"/></td>
+      <td><input type="number" step="0.01" min="0" max="20" value="${ds1}"  data-row="${i}" data-col="1"/></td>
+      <td><input type="number" step="0.01" min="0" max="20" value="${ds2}"  data-row="${i}" data-col="2"/></td>
+      <td><span class="formula-badge badge-${s.formula.toLowerCase()}">${s.formula}</span></td>
+      <td style="font-family:'DM Mono',monospace;font-weight:600">${s.coeff.toFixed(1)}</td>
+      <td id="avg-${i}"><span class="avg-cell avg-good">—</span></td>
+      <td id="wp-${i}" class="wp-cell">—</td>
+    `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ── COMPUTE ───────────────────────────────────────────────────────────────────
+    function calcAvg(oral, ds1, ds2, formula) {
+      const o = parseFloat(oral), d1 = parseFloat(ds1), d2 = parseFloat(ds2);
+      const valid = v => !isNaN(v) && v !== '';
+      if (formula === 'A') {
+        let num = 0, den = 0;
+        if (valid(o)) { num += o * 0.20; den += 0.20; }
+        if (valid(d1)) { num += d1 * 0.40; den += 0.40; }
+        if (valid(d2)) { num += d2 * 0.40; den += 0.40; }
+        return den > 0 ? num / den : null;
+      } else {
+        let num = 0, den = 0;
+        if (valid(o)) { num += o * 0.10; den += 0.10; }
+        if (valid(d1)) { num += d1 * 0.20; den += 0.20; }
+        if (valid(d2)) { num += d2 * 0.70; den += 0.70; }
+        return den > 0 ? num / den : null;
+      }
+    }
+
+    function updateAll() {
+      let totalWP = 0, totalCoeff = 0;
+      SUBJECTS.forEach((s, i) => {
+        const inputs = document.querySelectorAll(`input[data-row="${i}"]`);
+        const oral = inputs[0].value, ds1 = inputs[1].value, ds2 = inputs[2].value;
+        const avg = calcAvg(oral, ds1, ds2, s.formula);
+        const avgCell = document.getElementById(`avg-${i}`);
+        const wpCell = document.getElementById(`wp-${i}`);
+        if (avg !== null) {
+          const cls = avg < 10 ? 'avg-fail' : avg >= 14 ? 'avg-great' : 'avg-good';
+          avgCell.innerHTML = `<span class="avg-cell ${cls}">${avg.toFixed(2)}</span>`;
+          const wp = avg * s.coeff;
+          wpCell.textContent = wp.toFixed(2);
+          totalWP += wp;
+          totalCoeff += s.coeff;
+        } else {
+          avgCell.innerHTML = `<span class="avg-cell avg-good">—</span>`;
+          wpCell.textContent = '—';
+          totalCoeff += s.coeff; // still count coeff even if no grade
+        }
+      });
+      const allCoeff = SUBJECTS.reduce((a, s) => a + s.coeff, 0);
+      document.getElementById('sumCoeff').textContent = allCoeff.toFixed(1);
+      document.getElementById('sumWP').textContent = totalWP.toFixed(2);
+      if (totalCoeff > 0) {
+        const moy = totalWP / allCoeff;
+        document.getElementById('sumMoy').textContent = moy.toFixed(2);
+        const [mention, cls] = moy >= 14 ? ['Bien', 'mention-bien']
+          : moy >= 12 ? ['Assez Bien', 'mention-assezbien']
+            : ['Passable', 'mention-passable'];
+        const el = document.getElementById('sumMention');
+        el.textContent = mention;
+        el.className = `mention ${cls}`;
+      }
+    }
+
+    function handleCalc() {
+      updateAll();
+      const btn = document.getElementById('btnCalc');
+      btn.classList.add('pulse');
+      btn.textContent = '✅ Calculé !';
+      setTimeout(() => {
+        btn.classList.remove('pulse');
+        btn.innerHTML = '🧮 Calculer la Moyenne';
+      }, 1800);
+      // Show calc toast
+      showToast('✅ Moyenne calculée avec succès !');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function resetAll() {
+      // Clear Student Info
+      document.getElementById('studentName').value = '';
+
+      // Clear Table Inputs
+      DEFAULT_VALS.forEach((vals, i) => {
+        const inputs = document.querySelectorAll(`input[data-row="${i}"]`);
+        inputs.forEach((inp, j) => inp.value = vals[j]);
+      });
+
+      // Reset Table Display Cells
+      SUBJECTS.forEach((s, i) => {
+        document.getElementById(`avg-${i}`).innerHTML = '<span class="avg-cell avg-good">—</span>';
+        document.getElementById(`wp-${i}`).textContent = '—';
+      });
+
+      // Reset Summary Display
+      document.getElementById('sumWP').textContent = '—';
+      document.getElementById('sumMoy').textContent = '—';
+      document.getElementById('sumMention').textContent = '—';
+      const allCoeff = SUBJECTS.reduce((a, s) => a + s.coeff, 0);
+      document.getElementById('sumCoeff').textContent = allCoeff.toFixed(1);
+
+      showToast('🔄 Tableau réinitialisé avec succès');
+    }
+
+    // ── PDF EXPORT ────────────────────────────────────────────────────────────────
+    function exportPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const W = 210, H = 297;
+
+      const NAVY = [26, 58, 92];
+      const BLUE = [37, 99, 168];
+      const GOLD = [184, 134, 11];
+      const WHITE = [255, 255, 255];
+      const LGRAY = [240, 244, 248];
+      const LRED = [254, 226, 226];
+      const LGRN = [220, 252, 231];
+      const LBLUE = [219, 234, 254];
+      const DTEXT = [30, 41, 59];
+
+      const studentName = document.getElementById('studentName').value.trim() || '— Non renseigné —';
+      const filiere = document.getElementById('filiere').value.trim();
+      const semestre = document.getElementById('semestre').value.trim();
+
+      // ── Top banner
+      doc.setFillColor(...NAVY);
+      doc.rect(0, 0, W, 28, 'F');
+      doc.setFillColor(...GOLD);
+      doc.rect(0, 28, W, 1.2, 'F');
+
+      doc.setTextColor(...WHITE);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.text('INSTITUT SUPÉRIEUR D\'ADMINISTRATION DES AFFAIRES', W / 2, 12, { align: 'center' });
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.text('Université de Sfax  •  République Tunisienne', W / 2, 19, { align: 'center' });
+
+      // ── Title
+      doc.setTextColor(...NAVY);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(16);
+      doc.text('RELEVÉ DE NOTES', W / 2, 40, { align: 'center' });
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.setTextColor(...BLUE);
+      doc.text('2ème Année LIG : Technologie de Communication — Semestre 1', W / 2, 47, { align: 'center' });
+
+      // Gold line
+      doc.setDrawColor(...GOLD);
+      doc.setLineWidth(0.8);
+      doc.line(15, 51, W - 15, 51);
+
+      // ── Info block
+      const infoY = 57;
+      const infoData = [
+        ['Étudiant(e) :', studentName, 'Semestre :', semestre],
+        ['Filière :', filiere, 'Établissement :', 'ISAAS — Université de Sfax'],
+      ];
+      doc.autoTable({
+        startY: infoY,
+        body: infoData,
+        theme: 'plain',
+        styles: { fontSize: 8.5, cellPadding: 3, textColor: DTEXT },
+        columnStyles: {
+          0: { fontStyle: 'bold', cellWidth: 25, textColor: NAVY },
+          1: { cellWidth: 65 },
+          2: { fontStyle: 'bold', cellWidth: 28, textColor: NAVY },
+          3: { cellWidth: 65 },
+        },
+        margin: { left: 15, right: 15 },
+        tableLineColor: [203, 213, 225],
+        tableLineWidth: 0.3,
+      });
+
+      // ── Formula bar
+      const fY = doc.lastAutoTable.finalY + 4;
+      doc.setFillColor(...LBLUE);
+      doc.roundedRect(15, fY, W - 30, 14, 2, 2, 'F');
+      doc.setTextColor(...BLUE);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.5);
+      doc.text('Formule A', 19, fY + 6);
+      doc.setFont('helvetica', 'normal');
+      doc.text('Oral×20%+DS1×40%+DS2×40% : Prog OO, Web, Éthique, PU, Marketing, EDI', 35, fY + 6);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Formule B', 19, fY + 11.5);
+      doc.setFont('helvetica', 'normal');
+      doc.text('Oral×10%+DS1×20%+Exam×70% : PPP, Stats, BDD, Conception, Lois IT, Économie, IA', 35, fY + 11.5);
+
+      // ── Main table
+      const tableStart = fY + 19;
+      const rows = [];
+      SUBJECTS.forEach((s, i) => {
+        const inputs = document.querySelectorAll(`input[data-row="${i}"]`);
+        const oral = inputs[0].value, ds1 = inputs[1].value, ds2 = inputs[2].value;
+        const avg = calcAvg(oral, ds1, ds2, s.formula);
+        const wp = avg !== null ? (avg * s.coeff).toFixed(2) : '—';
+        rows.push([
+          String(i + 1).padStart(2, '0'),
+          s.name,
+          oral || '—', ds1 || '—', ds2 || '—',
+          s.formula,
+          s.coeff.toFixed(1),
+          avg !== null ? avg.toFixed(2) : '—',
+          wp,
+        ]);
+      });
+
+      doc.autoTable({
+        startY: tableStart,
+        head: [['N°', 'Matière', 'Oral', 'DS1', 'DS2/Exam', 'Form.', 'Coeff.', 'Moy./20', 'Note Pond.']],
+        body: rows,
+        theme: 'grid',
+        headStyles: {
+          fillColor: NAVY, textColor: WHITE,
+          fontStyle: 'bold', fontSize: 8,
+          halign: 'center', valign: 'middle',
+          cellPadding: 4,
+        },
+        bodyStyles: { fontSize: 8, textColor: DTEXT, cellPadding: 3.5, valign: 'middle' },
+        columnStyles: {
+          0: { halign: 'center', cellWidth: 10, textColor: [100, 116, 139] },
+          1: { halign: 'left', cellWidth: 52 },
+          2: { halign: 'center', cellWidth: 14 },
+          3: { halign: 'center', cellWidth: 14 },
+          4: { halign: 'center', cellWidth: 18 },
+          5: { halign: 'center', cellWidth: 14 },
+          6: { halign: 'center', cellWidth: 14 },
+          7: { halign: 'center', cellWidth: 18, fontStyle: 'bold' },
+          8: { halign: 'center', cellWidth: 20, fontStyle: 'bold', textColor: NAVY },
+        },
+        alternateRowStyles: { fillColor: [248, 250, 252] },
+        didParseCell(data) {
+          if (data.section === 'body' && data.column.index === 7) {
+            const val = parseFloat(data.cell.raw);
+            if (!isNaN(val)) {
+              if (val < 10) { data.cell.styles.fillColor = LRED; data.cell.styles.textColor = [220, 38, 38]; }
+              else if (val >= 14) { data.cell.styles.fillColor = LGRN; data.cell.styles.textColor = [22, 163, 74]; }
+            }
+          }
+        },
+        margin: { left: 15, right: 15 },
+      });
+
+      // ── Summary
+      const sY = doc.lastAutoTable.finalY + 8;
+      const totalCoeff = parseFloat(document.getElementById('sumCoeff').textContent) || 15;
+      const totalWP = parseFloat(document.getElementById('sumWP').textContent) || 0;
+      const moy = totalCoeff > 0 ? totalWP / totalCoeff : 0;
+      const mention = moy >= 14 ? 'Bien' : moy >= 12 ? 'Assez Bien' : 'Passable';
+
+      // Summary box
+      doc.setFillColor(...NAVY);
+      doc.roundedRect(W / 2 - 5, sY, 85, 36, 3, 3, 'F');
+      doc.setFillColor(...LGRAY);
+      doc.roundedRect(15, sY, 75, 36, 3, 3, 'F');
+
+      // Left box
+      doc.setTextColor(100, 116, 139);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.5);
+      doc.text('TOTAL COEFFICIENTS', 52.5, sY + 9, { align: 'center' });
+      doc.setTextColor(...NAVY);
+      doc.setFontSize(20);
+      doc.text(totalCoeff.toFixed(0), 52.5, sY + 24, { align: 'center' });
+
+      doc.setTextColor(100, 116, 139);
+      doc.setFontSize(7.5);
+      doc.text('TOTAL NOTES PONDÉRÉES', 52.5 + 40, sY + 9, { align: 'center' });
+      doc.setTextColor(...GOLD);
+      doc.setFontSize(20);
+      doc.text(totalWP.toFixed(2), 52.5 + 40, sY + 24, { align: 'center' });
+
+      // Right box (moyenne)
+      doc.setTextColor(...WHITE);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.5);
+      doc.text('MOYENNE GÉNÉRALE', W / 2 + 37.5, sY + 9, { align: 'center' });
+      doc.setFontSize(24);
+      doc.text(`${moy.toFixed(2)} / 20`, W / 2 + 37.5, sY + 24, { align: 'center' });
+      doc.setFontSize(8);
+      doc.text(`Mention : ${mention}`, W / 2 + 37.5, sY + 32, { align: 'center' });
+
+      // ── Bottom banner
+      doc.setFillColor(...NAVY);
+      doc.rect(0, H - 14, W, 14, 'F');
+      doc.setFillColor(...GOLD);
+      doc.rect(0, H - 14, W, 0.8, 'F');
+      doc.setTextColor(...WHITE);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7);
+      doc.text('Document officiel — 2ème Année LIG : TC — ' + semestre, W / 2, H - 6, { align: 'center' });
+
+      // ── Save
+      const name = studentName.replace(/[^a-zA-Z0-9À-ÿ\s]/g, '').replace(/\s+/g, '_');
+      doc.save(`Releve_Notes_${name || 'Etudiant'}_S1.pdf`);
+      showToast('📄 Relevé exporté avec succès !');
+    }
+
+    // ── INIT ──────────────────────────────────────────────────────────────────────
+    buildTable();
+    updateAll(); // Auto-calculate user test values on load
+  </script>
+</body>
+
+</html>
